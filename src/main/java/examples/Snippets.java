@@ -1,13 +1,15 @@
 package examples;
 
-import build.skir.JsonFlavor;
-import build.skir.Serializer;
-import build.skir.reflection.StructDescriptor;
-import build.skir.reflection.TypeDescriptor;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+
+import build.skir.JsonFlavor;
+import build.skir.Serializer;
+import build.skir.Serializers;
+import build.skir.reflection.StructDescriptor;
+import build.skir.reflection.TypeDescriptor;
 import okio.ByteString;
 import skirout.user.Constants;
 import skirout.user.SubscriptionStatus;
@@ -212,6 +214,43 @@ public class Snippets {
     assert reserializedEvilJohn.equals(evilJohn);
 
     assert serializer.fromBytes(johnBytes).equals(john);
+
+    // =========================================================================
+    // PRIMITIVE SERIALIZERS
+    // =========================================================================
+
+    assert Serializers.bool().toJsonCode(true).equals("1");
+    assert Serializers.int32().toJsonCode(3).equals("3");
+    assert Serializers.int64() //
+        .toJsonCode(9223372036854775807L)
+        .equals("\"9223372036854775807\"");
+    assert Serializers.javaHash64()
+        .toJsonCode(9223372036854775807L)
+        .equals("\"9223372036854775807\"");
+    assert Serializers.timestamp()
+        .toJsonCode(Instant.ofEpochMilli(1743682787000L))
+        .equals("1743682787000");
+    assert Serializers.float32().toJsonCode(3.14f).equals("3.14");
+    assert Serializers.float64().toJsonCode(3.14).equals("3.14");
+    assert Serializers.string().toJsonCode("Foo").equals("\"Foo\"");
+    assert Serializers.bytes()
+        .toJsonCode(ByteString.of((byte) 1, (byte) 2, (byte) 3))
+        .equals("\"AQID\"");
+
+    // =========================================================================
+    // COMPOSITE SERIALIZERS
+    // =========================================================================
+
+    assert Serializers.javaOptional(Serializers.string())
+        .toJsonCode(java.util.Optional.of("foo"))
+        .equals("\"foo\"");
+    assert Serializers.javaOptional(Serializers.string())
+        .toJsonCode(java.util.Optional.empty())
+        .equals("null");
+
+    assert Serializers.list(Serializers.bool()) //
+        .toJsonCode(List.of(true, false))
+        .equals("[1,0]");
 
     // =========================================================================
     // CONSTANTS
