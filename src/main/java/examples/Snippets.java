@@ -1,15 +1,14 @@
 package examples;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-
 import build.skir.JsonFlavor;
 import build.skir.Serializer;
 import build.skir.Serializers;
 import build.skir.reflection.StructDescriptor;
 import build.skir.reflection.TypeDescriptor;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 import okio.ByteString;
 import skirout.user.Constants;
 import skirout.user.SubscriptionStatus;
